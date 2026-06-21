@@ -13,9 +13,12 @@ labels: feature
 ## Akzeptanzkriterien
 - [ ]
 
-## SDOM-Phase
-<!-- Specify / Design / Operate / Maintain -->
+## SDOM
+<!-- Spine-Schritt: Shared Understanding / PRD / Slice / Criteria for Done / Loop / Evidence / Release / Close -->
+- Change Size Track: <!-- S (trivial) / M (Standard) / L (sensibel, z.B. Schülerdaten) -->
+- Change Package: <!-- CP-YYYY-NNNN, falls Track M/L -->
 
 ## Datenschutz-Check
 - [ ] Keine echten Schülerdaten im Prototyp
 - [ ] Privacy-by-Design berücksichtigt
+- [ ] Track L bei Schülerdaten/Privacy → DSFA-Bezug

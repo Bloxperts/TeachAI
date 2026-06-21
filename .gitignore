@@ -24,3 +24,6 @@ venv/
 # Daten — niemals echte Schülerdaten committen
 /data/real/
 *.private.*
+
+# Sandbox-Artefakt (Mount erlaubt kein unlink; bitte vom Host löschen)
+.gitprobe_leftover

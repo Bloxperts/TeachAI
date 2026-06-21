@@ -3,7 +3,9 @@
 **KI-gestützte Workbench für Lehrpersonen** — von der Unterrichtsvorbereitung über die Auswertung bis zur individuellen Förderung, lehrplan-21-nativ und datenschutzkonform.
 
 > Primärmarkt: 🇨🇭 Schweiz (Lehrplan 21) · Sekundärmarkt: 🇩🇪 Deutschland
-> Status: **Prototyp-Phase (P0)** · Methodik: SDOM
+> Status: **Prototyp-Phase (P0)** · Methodik: SDOM · Ziel: **monetisation**
+
+> **Source of Truth:** Die kanonischen Specs/Konzepte liegen im **BloxVault** unter `020 Projects/TeachAI/_core/` (eigenes Projekt, nicht unter Agentic-Blox). Dieses Git-Repo ist die **Code-/Release-Grenze** (SDOM §8) und enthält das Mockup. Die `docs/`-Dateien hier sind eine Arbeitskopie.
 
 ---
 

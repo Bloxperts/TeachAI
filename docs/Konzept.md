@@ -196,7 +196,7 @@ Detail in [Datenschutz-Roadmap.md](./Datenschutz-Roadmap.md). Kurzfassung:
 - **Diagnose-Verantwortung**: Frühwarnung darf nie als Diagnose missverstanden werden — UX und Recht müssen das sauber trennen.
 - **Qualität der KI-Inhalte**: Faktentreue und Lehrplan-Passung müssen geprüft werden (Lehrperson-im-Loop, Review-Mechanik).
 - **Adoption**: Lehrpersonen sind tool-müde. Das Produkt muss in der ersten Sitzung Zeit sparen.
-- **SDOM-Methodik**: Die projektspezifische SDOM-Methodik ist noch zu konkretisieren (siehe `docs/sdom/`); dort sind Platzhalter angelegt, die mit der definitiven Phasen-/Artefaktdefinition zu füllen sind.
+- **SDOM-Methodik**: SDOM = *Software Delivery Operating Model* (kanonisch im BloxVault, `030 Areas of Responsibilities/Agentic-Blox/_core/process/SDOM-v0.2.md`, Accepted). TeachAI ist darauf gemappt — siehe [docs/sdom/](./sdom/README.md). Offen: PRD je Modul und Verortung von Backlog/Issues/Change-Packages.
 
 ---
 
