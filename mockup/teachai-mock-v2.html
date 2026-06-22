@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeachAI — Prototyp v2</title>
+<style>
+  :root{
+    --bg:#f3f5f9; --surface:#ffffff; --ink:#16202e; --ink2:#3a4658; --muted:#6b7588;
+    --line:#e4e8f0; --line2:#eef1f6;
+    --brand:#0f766e; --brand2:#0d9488; --brand-soft:#e3f4f1; --brand-ink:#0b5b54;
+    --indigo:#4f46e5; --indigo-soft:#ececfd;
+    --amber:#b45309; --amber-soft:#fdf0db; --red:#c2371f; --red-soft:#fbe9e6;
+    --green:#15803d; --green-soft:#e6f5ec; --sky:#0369a1; --sky-soft:#e2f1fb;
+    --r:16px; --r-sm:11px;
+    --sh:0 1px 2px rgba(16,32,64,.05), 0 10px 30px rgba(16,32,64,.06);
+    --sh-sm:0 1px 2px rgba(16,32,64,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+  button{font-family:inherit}
+  .app{display:flex;min-height:100vh}
+
+  .side{width:256px;position:fixed;inset:0 auto 0 0;background:#0c1322;color:#c7cee0;display:flex;flex-direction:column;padding:20px 14px;z-index:40}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 10px 20px;font-weight:750;font-size:19px;color:#fff;letter-spacing:.2px}
+  .brand .m{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0d9488,#4f46e5);display:grid;place-items:center;font-size:18px}
+  .nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .nav button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#9aa3bd;padding:11px 13px;border-radius:11px;cursor:pointer;font-size:14.5px;text-align:left}
+  .nav button:hover{background:#161f33;color:#fff}
+  .nav button.on{background:var(--brand);color:#fff}
+  .nav .i{width:20px;text-align:center;font-size:17px}
+  .side .ft{margin-top:auto;border-top:1px solid #1e2840;padding-top:14px;font-size:12.5px;color:#7d869f}
+  .side .who{display:flex;align-items:center;gap:10px;color:#c7cee0;margin-bottom:7px}
+  .av{width:34px;height:34px;border-radius:50%;background:#33406b;display:grid;place-items:center;color:#fff;font-weight:650;font-size:13.5px}
+
+  .main{flex:1;margin-left:256px;min-width:0;display:flex;flex-direction:column}
+  .tb{display:none}
+  .wrap{padding:30px 36px 110px;max-width:1120px;margin:0 auto;width:100%}
+  .page{display:none}
+  .page.on{display:block;animation:f .28s ease}
+  @keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .h1{margin:0 0 4px;font-size:25px;font-weight:750;letter-spacing:-.2px}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:14.5px}
+  .eyebrow{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:32px 0 13px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+  .card h3{margin:0 0 5px;font-size:16.5px;font-weight:700}
+  .card .cs{color:var(--muted);font-size:13.5px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+  .row{display:flex;gap:18px;flex-wrap:wrap}
+
+  .stat{flex:1;min-width:160px;display:flex;flex-direction:column;gap:3px}
+  .stat .n{font-size:32px;font-weight:760;line-height:1.05}
+  .stat .l{color:var(--muted);font-size:13.5px}
+  .stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:8px}
+
+  .b{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}
+  .b-green{background:var(--green-soft);color:var(--green)} .b-amber{background:var(--amber-soft);color:var(--amber)}
+  .b-red{background:var(--red-soft);color:var(--red)} .b-sky{background:var(--sky-soft);color:var(--sky)}
+  .b-brand{background:var(--brand-soft);color:var(--brand-ink)} .b-indigo{background:var(--indigo-soft);color:var(--indigo)}
+  .b-grey{background:#eef1f6;color:var(--muted)}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--brand);color:#fff;border:0;padding:11px 17px;border-radius:11px;font-weight:650;cursor:pointer;font-size:14px}
+  .btn:hover{background:var(--brand-ink)}
+  .btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)} .btn.g:hover{background:#f7f9fc}
+  .btn.in{background:var(--indigo)} .btn.in:hover{filter:brightness(.94)}
+  .btn.sm{padding:8px 13px;font-size:13px}
+  .btn.xs{padding:6px 11px;font-size:12.5px;border-radius:9px}
+
+  .alert{display:flex;gap:14px;padding:16px;border-radius:14px;border:1px solid;align-items:flex-start;margin-bottom:12px}
+  .al-amber{background:var(--amber-soft);border-color:#f0d6a6} .al-sky{background:var(--sky-soft);border-color:#c4e3f6}
+  .al-grey{background:#f6f8fb;border-color:var(--line)}
+  .alert .ai{font-size:21px;flex-shrink:0;line-height:1.1}
+  .alert h4{margin:0 0 3px;font-size:14.5px} .alert p{margin:0;font-size:13.5px;color:var(--ink2)}
+
+  .field{margin-bottom:15px}
+  label.fl{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
+  .inp,select.inp,textarea.inp{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  .inp:focus,select.inp:focus,textarea.inp:focus{outline:2px solid var(--brand-soft);border-color:var(--brand2)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-size:13px;color:var(--ink)}
+  .chip.on{background:var(--brand-soft);border-color:#a9ddd5;color:var(--brand-ink);font-weight:650}
+
+  .lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+  .lvl{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fcfdff}
+  .lvl .tg{font-size:11px;font-weight:750;letter-spacing:.4px;text-transform:uppercase}
+  .lvl ul{margin:10px 0 0;padding-left:17px;font-size:13px;color:var(--ink2)} .lvl li{margin-bottom:5px}
+
+  table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+  table.t td,table.t th{padding:10px 11px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+  table.t th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+
+  .comp{margin:13px 0}
+  .comp .cl{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;gap:10px}
+  .bar{height:10px;background:#eef1f6;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+
+  .heat{display:grid;gap:6px;align-items:center;font-size:12.5px;grid-template-columns:150px repeat(5,1fr)}
+  .heat .hh{color:var(--muted);font-weight:700;font-size:10.5px;text-align:center;line-height:1.15}
+  .heat .nm{font-weight:600}
+  .cell{height:36px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+
+  .slist .sr{display:flex;align-items:center;gap:14px;padding:14px 8px;border-bottom:1px solid var(--line2);cursor:pointer}
+  .slist .sr:last-child{border-bottom:0}.slist .sr:hover{background:#fafcff}
+  .sa{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:650;font-size:14px;flex-shrink:0}
+  .sn{font-weight:650}.sm{color:var(--muted);font-size:12.5px}
+  .sr .rt{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;font-size:13.5px;margin-bottom:14px;background:none;border:0;padding:0}
+  .back:hover{color:var(--ink)}
+  .pills{display:flex;gap:11px;flex-wrap:wrap;margin:4px 0 6px}
+  .pill{background:#f4f6fa;border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-size:13px;flex:1;min-width:128px}
+  .pill b{display:block;font-size:19px;margin-bottom:1px}
+
+  .q{border:1px solid var(--line);border-radius:13px;padding:15px 16px;margin-bottom:11px;background:#fff}
+  .q .qh{display:flex;gap:10px;align-items:baseline}
+  .q .qn{font-weight:750;color:var(--muted);font-size:13px}
+  .q .qt{font-weight:600;font-size:14.5px}
+  .q .qtags{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .q .qsol{margin-top:9px;font-size:13px;color:var(--ink2)}
+
+  .sk{height:12px;background:linear-gradient(90deg,#eef1f6,#f8fafc,#eef1f6);border-radius:6px;margin:9px 0;background-size:200% 100%;animation:sh 1.15s infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  .note{font-size:12.5px;color:var(--muted);background:#f6f8fb;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-top:10px}
+
+  .demo{position:fixed;right:16px;bottom:16px;background:#0c1322;color:#fff;font-size:11.5px;padding:8px 13px;border-radius:999px;opacity:.85;z-index:50}
+  .fbtn{position:fixed;right:16px;bottom:52px;z-index:60;background:var(--brand);color:#fff;border:0;border-radius:999px;padding:11px 17px;font-weight:650;font-size:13.5px;cursor:pointer;box-shadow:var(--sh)}
+  .fbtn:hover{background:var(--brand-ink)}
+  .fbov{display:none;position:fixed;inset:0;background:rgba(12,19,34,.5);z-index:70;align-items:center;justify-content:center;padding:18px}
+  .fbov.on{display:flex}
+  .fbcard{background:#fff;border-radius:16px;padding:22px;max-width:460px;width:100%;box-shadow:var(--sh)}
+  @media(max-width:900px){.fbtn{bottom:74px}.demo{display:none}}
+
+  .bn{display:none}
+  @media(max-width:900px){
+    .side{display:none}.main{margin-left:0}
+    .tb{display:flex;align-items:center;gap:11px;padding:14px 16px;background:#0c1322;color:#fff;position:sticky;top:0;z-index:30}
+    .tb .brand{padding:0;font-size:16px}
+    .wrap{padding:18px 15px 96px}
+    .g2,.g3{grid-template-columns:1fr}.lvls{grid-template-columns:1fr}
+    .heat{grid-template-columns:104px repeat(5,1fr);font-size:11px}
+    .demo{display:none}
+    .bn{display:flex;position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 4px env(safe-area-inset-bottom)}
+    .bn button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;color:var(--muted);font-size:10.5px;cursor:pointer}
+    .bn button.on{color:var(--brand)}.bn .i{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="m">🎓</span> TeachAI</div>
+    <nav class="nav" id="nav">
+      <button data-p="dash" class="on"><span class="i">🏠</span> Übersicht</button>
+      <button data-p="prep"><span class="i">✏️</span> Vorbereiten</button>
+      <button data-p="assess"><span class="i">📝</span> Tests &amp; Arbeitsblätter</button>
+      <button data-p="class"><span class="i">👥</span> Klasse &amp; Schüler:innen</button>
+      <button data-p="report"><span class="i">📄</span> Lernberichte</button>
+    </nav>
+    <div class="ft">
+      <div class="who"><span class="av">CU</span><div>C. Unger<br><span style="color:#7d869f">Klassenlehrperson 5a</span></div></div>
+      Primarschule Musterwil · Lehrplan 21
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="tb"><div class="brand"><span class="m" style="width:26px;height:26px;font-size:14px">🎓</span> TeachAI</div><span id="tbt" style="margin-left:auto;font-size:14px;opacity:.85">Übersicht</span></div>
+    <div class="wrap">
+
+      <!-- DASHBOARD -->
+      <section class="page on" id="p-dash">
+        <h1 class="h1">Guten Morgen, Chris 👋</h1>
+        <p class="sub">Montag, 22. Juni 2026 · Klasse 5a — 22 Schüler:innen</p>
+        <div class="row">
+          <div class="card stat"><div class="ic b-brand">📚</div><div class="n">3</div><div class="l">Lektionen für morgen bereit</div></div>
+          <div class="card stat"><div class="ic b-amber">📝</div><div class="n">1</div><div class="l">Test wartet auf Auswertung</div></div>
+          <div class="card stat"><div class="ic b-sky">🔎</div><div class="n">2</div><div class="l">Hinweise zu prüfen</div></div>
+        </div>
+
+        <div class="eyebrow">Was deine Aufmerksamkeit braucht</div>
+        <div class="alert al-sky">
+          <span class="ai">🔎</span>
+          <div style="flex:1">
+            <h4>Lena M. — Hinweis auf mögliche Lese-Rechtschreib-Schwierigkeiten</h4>
+            <p>Spezifisches Fehlermuster, anhaltend über 9 Wochen trotz Förderung. <b>Das ist ein Hinweis, keine Diagnose.</b> Empfehlung: schulische Heilpädagogik einbeziehen.</p>
+            <div style="margin-top:10px"><button class="btn sm" onclick="openStud('lena')">Profil &amp; Begründung ansehen →</button></div>
+          </div>
+        </div>
+        <div class="alert al-amber">
+          <span class="ai">📉</span>
+          <div style="flex:1">
+            <h4>Jonas K. — Rückgang in Mathematik (Übertrag &amp; Stellenwert)</h4>
+            <p>Leistung sinkt seit 3 Wochen. Eine gezielte Fördersequenz steht bereit.</p>
+            <div style="margin-top:10px"><button class="btn sm g" onclick="openStud('jonas')">Profil ansehen →</button></div>
+          </div>
+        </div>
+
+        <div class="eyebrow">Schnellstart</div>
+        <div class="grid g3">
+          <div class="card" style="cursor:pointer" onclick="go('prep')"><h3>✏️ Lektion vorbereiten</h3><div class="cs">Klassenweit oder individuell — differenziertes Material in 3 Niveaus.</div></div>
+          <div class="card" style="cursor:pointer" onclick="go('assess')"><h3>📝 Test / Arbeitsblatt</h3><div class="cs">Aufgaben ansehen, auswerten, Fehlertyp-Analyse &amp; Heatmap.</div></div>
+          <div class="card" style="cursor:pointer" onclick="go('report')"><h3>📄 Standortgespräch</h3><div class="cs">Lernbericht aus echten Belegen erstellen.</div></div>
+        </div>
+      </section>
+
+      <!-- PREP -->
+      <section class="page" id="p-prep">
+        <h1 class="h1">Unterricht vorbereiten</h1>
+        <p class="sub">Material entsteht automatisch in 3 Niveaus und ist mit Lehrplan-21-Kompetenzen verknüpft. Du bekommst einen Entwurf — die Kontrolle bleibt bei dir.</p>
+        <div class="grid g2">
+          <div class="card">
+            <div class="field"><label class="fl">Fach</label><div class="chips" data-grp><span class="chip on">Deutsch</span><span class="chip">Mathematik</span></div></div>
+            <div class="field"><label class="fl">Stufe / Zyklus</label>
+              <select class="inp"><option>Primarstufe — 5. Klasse (Zyklus 2)</option><option>Primarstufe — 3. Klasse (Zyklus 2)</option><option>Sekundarstufe I — 7. Klasse (Zyklus 3)</option></select></div>
+            <div class="field"><label class="fl">Thema</label><input class="inp" value="Dehnungs-h und Doppelvokale"></div>
+            <div class="field"><label class="fl">Lernziele / Kompetenzen — Lehrplan 21 <span class="cs" style="font-weight:400">(Mehrfachauswahl)</span></label>
+              <div class="chips" id="lzChips">
+                <span class="chip on">D.4.B.1 — Rechtschreibregeln anwenden</span>
+                <span class="chip on">D.4.B.1f — Dehnung &amp; Schärfung</span>
+                <span class="chip">D.4.A.1 — Schreibprodukte planen</span>
+                <span class="chip">D.4.D.1 — Sprachformales untersuchen</span>
+              </div>
+              <div class="cs" style="margin-top:6px">Bestimmt Tagging und Differenzierung des Materials. Direkt aus dem Lehrplan-21-Kompetenzgraph.</div></div>
+            <div class="field"><label class="fl">Verfügbare Zeit</label><div class="chips" data-grp><span class="chip">25 Min</span><span class="chip on">45 Min</span><span class="chip">90 Min</span></div></div>
+            <button class="btn" onclick="genLesson()">✨ Arbeitsblatt &amp; Lektion generieren</button>
+            <div class="note">Lesetexte werden automatisch auf die gewählte Stufe angepasst (Ziel-Lesealter aus Fach + Stufe).</div>
+          </div>
+          <div class="card" id="prepOut">
+            <h3>Vorschau</h3>
+            <div class="cs">Hier erscheinen dein Lektionsverlauf und das differenzierte Arbeitsblatt.</div>
+            <div class="note" style="margin-top:14px">Tipp für den Test: Probiere ein Thema aus deinem echten Unterricht — wir wollen wissen, ob der Entwurf dir wirklich Zeit spart.</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>💬 KI-Assistent <span class="b b-grey">Ausbaustufe 2</span></h3>
+          <div class="cs">Geplant: direkt im Tool mit der KI chatten, um Material zu verfeinern — z. B. „mach Aufgabe 3 leichter" oder „füge ein Alltagsbeispiel hinzu". Heute ein Ausblick.</div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="chatIn" style="flex:1;min-width:200px" placeholder="z. B. „Niveau Förderung noch einfacher"" onkeydown="if(event.key==='Enter')chatDemo()"><button class="btn sm" onclick="chatDemo()">Senden</button></div>
+          <div id="chatOut"></div>
+        </div>
+      </section>
+
+      <!-- ASSESS -->
+      <section class="page" id="p-assess">
+        <div id="aList">
+          <h1 class="h1">Tests, Arbeitsblätter &amp; Auswertung</h1>
+          <p class="sub">Jede Aufgabe ist kompetenz- und fehlertyp-getaggt. Tippe auf einen Eintrag, um die <b>Aufgaben dahinter</b> und die Auswertung zu sehen.</p>
+          <div class="card slist">
+            <div class="sr" onclick="openItem('m')"><span class="sa" style="background:var(--amber)">M</span><div><div class="sn">Mathematik — Schriftliche Subtraktion</div><div class="sm">Test · Klasse 5a · 22 Teilnehmende · 17.06.2026</div></div><div class="rt"><span class="b b-amber">Auswertung offen</span></div></div>
+            <div class="sr" onclick="openItem('d')"><span class="sa" style="background:var(--brand2)">D</span><div><div class="sn">Deutsch — Rechtschreibung Diktat 4</div><div class="sm">Test · Klasse 5a · 22 Teilnehmende · 03.06.2026</div></div><div class="rt"><span class="b b-green">Ausgewertet</span></div></div>
+            <div class="sr" onclick="openItem('ab')"><span class="sa" style="background:var(--indigo)">A</span><div><div class="sn">Deutsch — Arbeitsblatt „Dehnungs-h"</div><div class="sm">Arbeitsblatt · Klasse 5a · zum Üben (ohne Note)</div></div><div class="rt"><span class="b b-indigo">Arbeitsblatt</span></div></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap"><button class="btn g" onclick="openNew('Test')">＋ Neuer Test</button><button class="btn g" onclick="openNew('Arbeitsblatt')">＋ Neues Arbeitsblatt</button></div>
+          <div class="note">Test und Arbeitsblatt nutzen denselben geprüften, getaggten Aufgaben-Pool (+ KI). Unterschied: Arbeitsblatt = Üben ohne Note, Test = bewertet. Beim Üben gesammelte Daten fliessen ebenfalls in die Diagnose.</div>
+        </div>
+
+        <!-- Builder -->
+        <div id="aNew" style="display:none">
+          <button class="back" onclick="backToList()">← Zurück</button>
+          <h1 class="h1" id="newTitle">Neuer Test</h1>
+          <p class="sub">Aus geprüftem Kern-Pool + KI. Jede Aufgabe trägt Kompetenz- und Fehlertyp-Marker.</p>
+          <div class="card">
+            <div class="field"><label class="fl">Fach</label><div class="chips" data-grp><span class="chip on">Mathematik</span><span class="chip">Deutsch</span></div></div>
+            <div class="field"><label class="fl">Thema</label><input class="inp" id="newTheme" value="Schriftliche Subtraktion mit Übertrag"></div>
+            <button class="btn" onclick="genBuilder()">✨ Aufgaben generieren</button>
+          </div>
+          <div id="newOut" style="margin-top:16px"></div>
+        </div>
+
+        <!-- Detail with tabs -->
+        <div id="aDet" style="display:none">
+          <button class="back" onclick="backToList()">← Zurück</button>
+          <h1 class="h1" id="detTitle">—</h1>
+          <p class="sub" id="detSub">—</p>
+          <div class="chips" style="margin-bottom:18px">
+            <span class="chip on" id="tabQ" onclick="tab('Q')">Aufgaben</span>
+            <span class="chip" id="tabE" onclick="tab('E')">Auswertung</span>
+          </div>
+          <div id="aTabQ"></div>
+          <div id="aTabE" style="display:none"></div>
+        </div>
+      </section>
+
+      <!-- CLASS / STUDENT -->
+      <section class="page" id="p-class">
+        <div id="cList">
+          <h1 class="h1">Klasse 5a &amp; Schüler:innen</h1>
+          <p class="sub">22 Schüler:innen · Status aus laufenden Aufgaben &amp; Tests. Tippe auf eine Person für das Profil.</p>
+          <div class="card slist" id="studs"></div>
+        </div>
+        <div id="cDet" style="display:none"></div>
+      </section>
+
+      <!-- REPORT -->
+      <section class="page" id="p-report">
+        <h1 class="h1">Lernberichte &amp; Gespräche</h1>
+        <p class="sub">Berichte entstehen aus echten Belegen — du erhältst einen Entwurf und finalisierst ihn. Nichts wird automatisch verschickt.</p>
+        <div class="grid g2">
+          <div class="card">
+            <div class="field"><label class="fl">Schüler:in</label><select class="inp" id="rStud"><option>Lena M.</option><option>Jonas K.</option><option>Amara S.</option></select></div>
+            <div class="field"><label class="fl">Art</label><div class="chips" data-grp><span class="chip on">Standortgespräch</span><span class="chip">Zeugnis-Ergänzung</span><span class="chip">Eltern-Zusammenfassung</span></div></div>
+            <div class="field"><label class="fl">Sprache der Eltern-Zusammenfassung</label>
+              <select class="inp" id="rLang"><option>Deutsch</option><option>Englisch</option><option>Albanisch</option><option>Portugiesisch</option><option>Türkisch</option></select></div>
+            <button class="btn" onclick="genReport()">✨ Berichtsentwurf erstellen</button>
+            <div class="note">Export als PDF und Word (DOCX). Eltern-Übersetzungen werden als maschinell gekennzeichnet — bitte vor Weitergabe prüfen.</div>
+          </div>
+          <div class="card" id="rOut">
+            <h3>Berichtsentwurf</h3>
+            <div class="cs">Erscheint hier — mit konkreten Stärken, Lücken, Belegen und nächsten Schritten.</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<nav class="bn" id="bn">
+  <button data-p="dash" class="on"><span class="i">🏠</span>Übersicht</button>
+  <button data-p="prep"><span class="i">✏️</span>Vorber.</button>
+  <button data-p="assess"><span class="i">📝</span>Tests</button>
+  <button data-p="class"><span class="i">👥</span>Klasse</button>
+  <button data-p="report"><span class="i">📄</span>Berichte</button>
+</nav>
+<button class="fbtn" onclick="fbOpen()">💬 Feedback</button>
+<div class="fbov" id="fbov" onclick="if(event.target===this)fbClose()">
+  <div class="fbcard">
+    <h3 style="margin:0 0 4px;font-size:17px">Feedback geben</h3>
+    <div class="cs" id="fbScreen" style="margin-bottom:12px">Screen: —</div>
+    <textarea class="inp" id="fbMsg" rows="4" placeholder="Was hat Zeit gespart? Was war unklar? Was fehlt?"></textarea>
+    <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:12px">
+      <button class="btn g sm" onclick="fbClose()">Abbrechen</button>
+      <button class="btn sm" id="fbSendBtn" onclick="fbSend()">Senden</button></div>
+    <div id="fbStatus" class="cs" style="margin-top:9px"></div>
+  </div>
+</div>
+<div class="demo">Interaktiver Prototyp · Demo-Daten (synthetisch)</div>
+
+<script>
+const titles={dash:"Übersicht",prep:"Vorbereiten",assess:"Tests & Arbeitsblätter",class:"Klasse & Schüler:innen",report:"Lernberichte"};
+function go(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('on'));
+  document.getElementById('p-'+p).classList.add('on');
+  document.querySelectorAll('#nav button,#bn button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.getElementById('tbt').textContent=titles[p];
+  backToList();
+  document.getElementById('cList').style.display='block';document.getElementById('cDet').style.display='none';
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button,#bn button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
+document.querySelectorAll('[data-grp]').forEach(g=>g.addEventListener('click',e=>{if(!e.target.classList.contains('chip'))return;g.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.target.classList.add('on');}));
+
+/* ---------- PREP ---------- */
+function genLesson(){
+  const o=document.getElementById('prepOut');
+  o.innerHTML='<h3>Generiere…</h3><div class="sk" style="width:88%"></div><div class="sk" style="width:74%"></div><div class="sk" style="width:82%"></div>';
+  setTimeout(()=>{o.innerHTML=`
+    <h3>Dehnungs-h und Doppelvokale · 45 Min</h3>
+    <div class="cs" style="margin-bottom:8px">Verknüpft mit Lehrplan 21: <span class="b b-brand">D.4.B.1</span> <span class="b b-brand">Rechtschreibregeln anwenden</span></div>
+    <table class="t"><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th></tr>
+      <tr><td>Einstieg</td><td>8'</td><td>Wortsammlung „langes ah?" — Hypothesen sammeln</td></tr>
+      <tr><td>Erarbeitung</td><td>18'</td><td>Regelentdeckung in Partnerarbeit, differenziertes Blatt</td></tr>
+      <tr><td>Übung</td><td>14'</td><td>Anwenden, Selbstkontrolle</td></tr>
+      <tr><td>Sicherung</td><td>5'</td><td>Exit-Ticket: 3 Wörter selbst zuordnen</td></tr></table>
+    <h3 style="margin-top:18px">Differenziertes Arbeitsblatt — 3 Niveaus</h3>
+    <div class="lvls">
+      <div class="lvl"><span class="tg" style="color:var(--green)">● Grundanforderung</span><ul><li>10 Wörter zuordnen</li><li>Lückentext mit Auswahl</li><li>Bild-Wort-Stützen</li></ul></div>
+      <div class="lvl"><span class="tg" style="color:var(--indigo)">● Erweitert</span><ul><li>Regel selbst formulieren</li><li>Eigene Beispiele finden</li><li>Fehlertext korrigieren</li></ul></div>
+      <div class="lvl"><span class="tg" style="color:var(--amber)">● Förderung</span><ul><li>Silbenbögen + Mitsprechen</li><li>5 Wörter, stark strukturiert</li><li>Audio-Unterstützung</li></ul></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn sm">⬇ PDF</button><button class="btn sm g">⬇ Word (DOCX)</button><button class="btn sm g">In Bibliothek speichern</button></div>
+
+    <h3 style="margin-top:22px">Für wen?</h3>
+    <div class="chips" style="margin:6px 0 0">
+      <button class="chip on" id="tgC" onclick="tgt('class')">Ganze Klasse</button>
+      <button class="chip" id="tgI" onclick="tgt('ind')">Einzelne Schüler:innen</button></div>
+    <div id="tgtBox" class="note">Material wird für die ganze Klasse erzeugt (Standard).</div>`;},900);
+}
+function tgt(which){
+  document.getElementById('tgC').classList.toggle('on',which==='class');
+  document.getElementById('tgI').classList.toggle('on',which==='ind');
+  const box=document.getElementById('tgtBox');
+  if(which==='class'){box.className='note';box.innerHTML='Material wird für die ganze Klasse erzeugt (Standard).';return;}
+  box.className='';
+  box.innerHTML=`
+    <div class="cs" style="margin:10px 0 4px">Vorschläge aus den Schülerprofilen (Diagnose) — Lücken <b>und</b> Stärken:</div>
+    <div class="card slist" style="padding:6px 14px">
+      <div class="sr"><span class="sa" style="background:var(--red)">JK</span><div><div class="sn">Jonas K.</div><div class="sm">Förderung · „Übertrag bei Null" (Mathe)</div></div><div class="rt"><span class="b b-red">Förderung</span><button class="btn xs">erzeugen</button></div></div>
+      <div class="sr"><span class="sa" style="background:var(--indigo)">AS</span><div><div class="sn">Amara S.</div><div class="sm">Enrichment · Mathe-Knobelaufgaben (Erweiterung)</div></div><div class="rt"><span class="b b-indigo">Enrichment</span><button class="btn xs">erzeugen</button></div></div>
+      <div class="sr"><span class="sa" style="background:var(--amber)">LM</span><div><div class="sn">Lena M.</div><div class="sm">Förderung · Wortdurchgliederung (Deutsch)</div></div><div class="rt"><span class="b b-amber">Förderung</span><button class="btn xs">erzeugen</button></div></div>
+    </div>
+    <div class="note" style="margin-top:10px">Fördert gezielt Lücken UND fordert Stärken (Enrichment). Treiber ist das Diagnose-Profil pro Kind.</div>`;
+}
+
+/* ---------- ASSESS: items, tabs, builder ---------- */
+const ITEMS={
+  m:{title:'Mathematik — Schriftliche Subtraktion',sub:'Test · Klasse 5a · 22 Teilnehmende · 17.06.2026',type:'Test',eval:'math',
+    q:[{n:1,t:'734 − 248 = ____',k:'MA.1 Operieren',mk:'Übertrag',sol:'486'},
+       {n:2,t:'500 − 167 = ____',k:'MA.1 Operieren',mk:'Null-Stelle',sol:'333'},
+       {n:3,t:'Im Bus sitzen 412 Personen, 158 steigen aus. Wie viele bleiben?',k:'MA.1 Textaufgabe',mk:'Sachverhalt→Rechnung',sol:'254'}]},
+  d:{title:'Deutsch — Rechtschreibung Diktat 4',sub:'Test · Klasse 5a · 22 Teilnehmende · 03.06.2026',type:'Test',eval:'done',
+    q:[{n:1,t:'Diktat: „Das Boot fährt langsam über den See."',k:'D.4 Rechtschreibung',mk:'Dehnung (Doppelvokal)',sol:'Boot, See'},
+       {n:2,t:'Diktat: „Die Sonne scheint hell und warm."',k:'D.4 Rechtschreibung',mk:'Schärfung',sol:'Sonne, hell'},
+       {n:3,t:'Diktat: „Im Wald wohnt ein zahmes Reh."',k:'D.4 Rechtschreibung',mk:'Dehnungs-h',sol:'zahmes, Reh'}]},
+  ab:{title:'Deutsch — Arbeitsblatt „Dehnungs-h"',sub:'Arbeitsblatt · Klasse 5a · zum Üben (ohne Note)',type:'Arbeitsblatt',eval:'sheet',
+    q:[{n:1,t:'Setze richtig ein: Z__n, B__t, M__nd (ah / oo / o)',k:'D.4 Rechtschreibung',mk:'Dehnung',sol:'Zahn, Boot, Mond'},
+       {n:2,t:'Markiere die langen Vokale und begründe die Schreibung.',k:'D.4 Sprache im Fokus',mk:'Dehnung',sol:'individuell'},
+       {n:3,t:'Finde 3 eigene Wörter mit Dehnungs-h.',k:'D.4 Schreiben',mk:'Dehnungs-h',sol:'z. B. Zahl, Uhr, Lehrer'}]}
+};
+function renderQ(list){
+  return list.map(q=>`<div class="q"><div class="qh"><span class="qn">${q.n}</span><span class="qt">${q.t}</span></div>
+    <div class="qtags"><span class="b b-brand">${q.k}</span><span class="b b-grey">Fehlertyp: ${q.mk}</span></div>
+    <div class="qsol">Lösung: <b>${q.sol}</b></div></div>`).join('');
+}
+const EVAL_MATH=`
+  <div class="pills">
+    <div class="pill"><b>71%</b>Ø Lösungsquote</div><div class="pill"><b>5</b>brauchen Förderung</div>
+    <div class="pill"><b>Übertrag</b>häufigste Lücke</div><div class="pill"><b>3</b>auf Erweiterungsniveau</div></div>
+  <div class="eyebrow">Fehlertyp-Analyse (statt nur Punkte)</div>
+  <div class="card">
+    <div class="comp"><div class="cl"><span>Subtraktion ohne Übertrag</span><span>91%</span></div><div class="bar"><i style="width:91%;background:var(--green)"></i></div></div>
+    <div class="comp"><div class="cl"><span><b>Übertrag über den Zehner</b></span><span>52%</span></div><div class="bar"><i style="width:52%;background:var(--amber)"></i></div></div>
+    <div class="comp"><div class="cl"><span>Stellenwert bei Null im Minuenden</span><span>38%</span></div><div class="bar"><i style="width:38%;background:var(--red)"></i></div></div>
+    <div class="comp"><div class="cl"><span>Textaufgabe (Sachverhalt → Rechnung)</span><span>64%</span></div><div class="bar"><i style="width:64%;background:var(--amber)"></i></div></div>
+    <div class="note">💡 9 Kinder profitieren von einem kurzen Klassen-Input zu „Übertrag bei Null". Förderaufgaben sind generiert.</div>
+    <div style="margin-top:11px;display:flex;gap:9px;flex-wrap:wrap"><button class="btn sm" onclick="go('prep')">Förder-Arbeitsblatt erzeugen</button><button class="btn sm g">Aufgaben zuweisen</button></div>
+  </div>
+  <div class="eyebrow">Notengebung</div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div><div style="font-weight:650">Notenvorschlag des Systems</div><div class="cs">Auf Basis der Punkte — als Hilfe, nicht als Entscheidung.</div></div>
+      <div style="text-align:right"><div style="font-size:26px;font-weight:760;color:var(--ink2)">4.7</div><div class="cs">Vorschlag</div></div></div>
+    <div class="alert al-grey" style="margin:14px 0 0"><span class="ai">🧑‍🏫</span><div><h4>Du bestätigst die Note</h4><p>TeachAI entscheidet nie automatisch über ein Kind. Der Vorschlag ist editierbar; die finale Note setzt du.</p></div></div>
+    <div style="margin-top:12px;display:flex;gap:9px;align-items:center;flex-wrap:wrap"><input class="inp" style="width:90px" value="4.7"><button class="btn sm">Note bestätigen</button><button class="btn sm g">Anpassen</button></div>
+  </div>
+  <div class="eyebrow">Klassen-Heatmap nach Teilkompetenz</div>
+  <div class="card" style="overflow-x:auto"><div class="heat">
+    <span></span><span class="hh">o. Übertrag</span><span class="hh">m. Übertrag</span><span class="hh">Null-Stelle</span><span class="hh">Schätzen</span><span class="hh">Textaufg.</span>
+    <span class="nm">Lena M.</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#b45309">~</span><span class="cell" style="background:#c2371f">✗</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#b45309">~</span>
+    <span class="nm">Jonas K.</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#c2371f">✗</span><span class="cell" style="background:#c2371f">✗</span><span class="cell" style="background:#b45309">~</span><span class="cell" style="background:#c2371f">✗</span>
+    <span class="nm">Amara S.</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#15803d">✓</span>
+    <span class="nm">Tim B.</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#b45309">~</span><span class="cell" style="background:#b45309">~</span><span class="cell" style="background:#15803d">✓</span><span class="cell" style="background:#15803d">✓</span>
+  </div><div class="note">✓ sicher · ~ unsicher · ✗ Lücke — jede Zelle verweist auf die konkreten Aufgaben des Kindes.</div></div>`;
+
+function openItem(id){
+  const it=ITEMS[id];
+  document.getElementById('aList').style.display='none';
+  document.getElementById('aNew').style.display='none';
+  document.getElementById('aDet').style.display='block';
+  document.getElementById('detTitle').textContent=it.title;
+  document.getElementById('detSub').textContent=it.sub;
+  document.getElementById('aTabQ').innerHTML=`<div class="note" style="margin:0 0 12px">${it.type==='Arbeitsblatt'?'Arbeitsblatt zum Üben — keine Bewertung. Übungsdaten fliessen in die Diagnose.':'Test — bewertet. So sehen die Aufgaben dahinter aus:'}</div>`+renderQ(it.q);
+  let e='';
+  if(it.eval==='math')e=EVAL_MATH;
+  else if(it.eval==='done')e='<div class="card"><h3>Ausgewertet</h3><div class="cs">Rechtschreib-Fehlertypen: Dehnung 58% · Schärfung 74% · Dehnungs-h 49%. Detailansicht wie beim Mathe-Test.</div></div>';
+  else e='<div class="alert al-grey"><span class="ai">✏️</span><div><h4>Arbeitsblatt — keine Auswertung</h4><p>Dient dem Üben. Es gibt keine Note; die gesammelten Übungsdaten fliessen in die Diagnose ein.</p></div></div>';
+  document.getElementById('aTabE').innerHTML=e;
+  tab('Q');
+  window.scrollTo(0,0);
+}
+function tab(which){
+  document.getElementById('tabQ').classList.toggle('on',which==='Q');
+  document.getElementById('tabE').classList.toggle('on',which==='E');
+  document.getElementById('aTabQ').style.display=which==='Q'?'block':'none';
+  document.getElementById('aTabE').style.display=which==='E'?'block':'none';
+}
+function openNew(type){
+  document.getElementById('aList').style.display='none';
+  document.getElementById('aDet').style.display='none';
+  document.getElementById('aNew').style.display='block';
+  document.getElementById('newTitle').textContent='Neues '+type;
+  document.getElementById('aNew').dataset.type=type;
+  document.getElementById('newOut').innerHTML='';
+  window.scrollTo(0,0);
+}
+function genBuilder(){
+  const type=document.getElementById('aNew').dataset.type||'Test';
+  const o=document.getElementById('newOut');
+  o.innerHTML='<div class="sk" style="width:80%"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:72%"></div>';
+  setTimeout(()=>{o.innerHTML=`
+    <div class="note" style="margin:0 0 12px">${type==='Arbeitsblatt'?'Arbeitsblatt (Üben, keine Note)':'Test (bewertet)'} · 3 generierte Aufgaben, jede getaggt. Du kannst jede Aufgabe bearbeiten oder austauschen.</div>
+    ${renderQ(ITEMS.m.q)}
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn sm">＋ Aufgabe hinzufügen</button>
+      <button class="btn sm g">⬇ PDF</button><button class="btn sm g">⬇ Word (DOCX)</button>
+      <button class="btn sm g" onclick="backToList()">Speichern</button></div>
+    <div class="note">KI-Aufgaben zählen erst nach deiner Freigabe diagnostisch mit.</div>`;},850);
+}
+function backToList(){
+  const a=document.getElementById('p-assess');if(!a)return;
+  document.getElementById('aList').style.display='block';
+  document.getElementById('aNew').style.display='none';
+  document.getElementById('aDet').style.display='none';
+  window.scrollTo(0,0);
+}
+
+/* ---------- STUDENTS ---------- */
+const COL=['#0d9488','#4f46e5','#b45309','#c2371f','#7c3aed','#0369a1','#15803d','#db2777'];
+const studsData=[
+  {id:'lena',name:'Lena M.',meta:'Stark im Lesen · LRS-Hinweis',flags:['<span class="b b-sky">🔎 LRS-Hinweis</span>','<span class="b b-green">Lesen stark</span>']},
+  {id:'jonas',name:'Jonas K.',meta:'Mathe-Rückgang (Übertrag)',flags:['<span class="b b-amber">↓ Mathe</span>']},
+  {id:'amara',name:'Amara S.',meta:'Durchgehend Erweiterungsniveau',flags:['<span class="b b-indigo">Erweitert</span>']},
+  {id:'tim',name:'Tim B.',meta:'Solide, Textaufgaben stark',flags:['<span class="b b-green">stabil</span>']},
+  {id:'sara',name:'Sara P.',meta:'DaZ · schnelle Fortschritte',flags:['<span class="b b-brand">DaZ</span>','<span class="b b-green">↑</span>']},
+  {id:'noah',name:'Noah W.',meta:'Schwankend, Aufmerksamkeit',flags:['<span class="b b-grey">beobachten</span>']},
+];
+const prof={
+  lena:{daz:false,warn:true,
+    strong:['Leseflüssigkeit &amp; Sinnverständnis (über Niveau)','Mündlicher Ausdruck','Wortschatz'],
+    weak:['Dehnung/Schärfung nicht automatisiert','Wortdurchgliederung beim Schreiben','Tempo beim Abschreiben'],
+    comp:[['Lesen — Sinnverständnis',88,'var(--green)'],['Rechtschreibung — Wortebene',46,'var(--red)'],['Schreiben — Texte',62,'var(--amber)'],['Sprache im Fokus — Regeln',54,'var(--amber)']],
+    trend:'Lesen steigend ▲ · Rechtschreibung stagniert ▬ trotz Förderung (9 Wochen)',
+    next:'Gezielte Sequenz zur Wortdurchgliederung (Silben/Morpheme), 10 Min/Tag mit Selbstkontrolle. Parallel: SHP zur fachlichen Abklärung einbeziehen.'},
+  jonas:{daz:false,warn:false,
+    strong:['Kopfrechnen Zahlenraum 100','Geometrische Vorstellung','Mündliche Mitarbeit'],
+    weak:['Übertrag über den Zehner','Stellenwert bei Null','Plausibilität/Schätzen'],
+    comp:[['Zahl &amp; Variable — Operieren',49,'var(--red)'],['Stellenwertverständnis',41,'var(--red)'],['Grössen &amp; Masse',70,'var(--amber)'],['Form &amp; Raum',82,'var(--green)']],
+    trend:'Mathe sinkend ▼ seit 3 Wochen · andere Bereiche stabil',
+    next:'Fördersequenz „Übertrag bei Null" (10 Aufgaben mit Stellenwerttafel). Erfolgskontrolle nach 1 Woche.'},
+  amara:{daz:false,warn:false,
+    strong:['Alle Kernbereiche über Niveau','Selbstständiges Arbeiten','Transferaufgaben'],
+    weak:['Braucht mehr Herausforderung','Gelegentlich flüchtig bei Routine'],
+    comp:[['Lesen',94,'var(--green)'],['Rechtschreibung',90,'var(--green)'],['Mathe — Operieren',92,'var(--green)'],['Problemlösen',88,'var(--green)']],
+    trend:'Durchgehend hoch ▬, Tendenz steigend ▲',
+    next:'Enrichment auf Erweiterungsniveau: Mathe-Knobelaufgaben + offene Problemstellungen. Stärken gezielt fordern.'},
+  tim:{daz:false,warn:false,strong:['Textaufgaben','Ausdauer','Sorgfalt'],weak:['Tempo','Mündliche Beteiligung'],
+    comp:[['Lesen',74,'var(--amber)'],['Rechtschreibung',71,'var(--amber)'],['Mathe',78,'var(--amber)'],['Sachthemen',80,'var(--green)']],
+    trend:'Stabil ▬',next:'Sicherheit halten, Tempo-Übungen; mündliche Beteiligung niederschwellig fördern.'},
+  sara:{daz:true,warn:false,strong:['Schnelle Fortschritte (DaZ)','Hohe Motivation','Mathe-Verständnis'],weak:['Wortschatz Fachbegriffe','Komplexe Satzstrukturen'],
+    comp:[['Lesen',58,'var(--amber)'],['Wortschatz',52,'var(--amber)'],['Mathe',76,'var(--green)'],['Hörverstehen',64,'var(--amber)']],
+    trend:'Deutlich steigend ▲▲',next:'DaZ-Wortschatztraining mit Bildunterstützung; Fachbegriffe vorentlasten. Kein LRS-Hinweis — Muster passt zum Zweitspracherwerb.'},
+  noah:{daz:false,warn:false,strong:['Kreative Ideen','Mündlich stark bei Interesse'],weak:['Aufmerksamkeit/Ausdauer','Schwankende Leistung'],
+    comp:[['Lesen',66,'var(--amber)'],['Rechtschreibung',60,'var(--amber)'],['Mathe',57,'var(--amber)'],['Konzentration',45,'var(--red)']],
+    trend:'Schwankend ◇',next:'Kurze, klar strukturierte Blöcke mit häufiger Rückmeldung; beobachten.'}
+};
+function renderStuds(){document.getElementById('studs').innerHTML=studsData.map((s,i)=>`
+  <div class="sr" onclick="openStud('${s.id}')"><span class="sa" style="background:${COL[i%COL.length]}">${s.name.split(' ')[0][0]}${s.name.split(' ')[1][0]}</span>
+  <div><div class="sn">${s.name}</div><div class="sm">${s.meta}</div></div><div class="rt">${s.flags.join('')}</div></div>`).join('');}
+renderStuds();
+
+function openStud(id){
+  go('class');
+  const s=studsData.find(x=>x.id===id),p=prof[id];
+  document.getElementById('cList').style.display='none';
+  const d=document.getElementById('cDet');d.style.display='block';
+  d.innerHTML=`
+    <button class="back" onclick="go('class')">← Zurück zur Klasse</button>
+    <h1 class="h1">${s.name}</h1>
+    <p class="sub">Klasse 5a · ${s.meta}${p.daz?' · <span class="b b-brand">DaZ</span>':''}</p>
+    ${p.warn?`<div class="alert al-sky"><span class="ai">🔎</span><div style="flex:1">
+        <h4>Hinweis: mögliche Lese-Rechtschreib-Schwierigkeiten — <span style="color:var(--sky)">keine Diagnose</span></h4>
+        <p>Ausgelöst, weil alle vier Kriterien zutreffen: spezifisches Fehlermuster · deutlich unter der Lerngruppe · anhaltend über 9 Wochen · trotz gezielter Förderung. Eine Diagnose stellen nur Fachpersonen mit standardisierten Verfahren.</p>
+        <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="b b-grey">Empfehlung: SHP einbeziehen</span><span class="b b-grey">standardisiertes Verfahren</span><span class="b b-grey">Elterngespräch</span></div>
+        <div style="margin-top:10px"><button class="btn xs g">Belege ansehen</button> <button class="btn xs g">Warum dieser Hinweis?</button></div>
+      </div></div>`:''}
+    <div class="grid g2" style="margin-top:4px">
+      <div class="card"><h3 style="color:var(--green)">✓ Stärken (konkret)</h3><ul style="margin:9px 0 0;padding-left:18px;font-size:14px">${p.strong.map(x=>`<li style="margin-bottom:5px">${x}</li>`).join('')}</ul></div>
+      <div class="card"><h3 style="color:var(--amber)">△ Lücken (konkret)</h3><ul style="margin:9px 0 0;padding-left:18px;font-size:14px">${p.weak.map(x=>`<li style="margin-bottom:5px">${x}</li>`).join('')}</ul></div>
+    </div>
+    <div class="eyebrow">Kompetenzraster (Lehrplan 21)</div>
+    <div class="card">${p.comp.map(c=>`<div class="comp"><div class="cl"><span>${c[0]}</span><span>${c[1]}%</span></div><div class="bar"><i style="width:${c[1]}%;background:${c[2]}"></i></div></div>`).join('')}
+      <div class="note">📈 Verlauf: ${p.trend}</div></div>
+    <div class="eyebrow">Empfohlener nächster Schritt</div>
+    <div class="card" style="border-left:4px solid var(--brand2)">
+      <p style="margin:0 0 12px;font-size:14.5px">${p.next}</p>
+      <button class="btn sm" onclick="go('prep')">Förder-Material erzeugen</button>
+      <button class="btn sm g" onclick="go('prep')">Stärken fördern (Enrichment)</button>
+      <button class="btn sm g" onclick="go('report')">In Lernbericht übernehmen</button>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------- REPORT ---------- */
+function genReport(){
+  const o=document.getElementById('rOut'),who=document.getElementById('rStud').value,lang=document.getElementById('rLang').value;
+  o.innerHTML='<h3>Generiere Entwurf…</h3><div class="sk" style="width:90%"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:86%"></div>';
+  setTimeout(()=>{o.innerHTML=`
+    <h3>Lernbericht — ${who} <span class="b b-grey">Entwurf</span></h3>
+    <p style="font-size:14px;margin:8px 0"><b>Stärken.</b> ${who} liest flüssig und sinnerfassend über dem erwarteten Niveau und drückt sich mündlich differenziert aus. <span class="b b-grey">Beleg</span></p>
+    <p style="font-size:14px;margin:8px 0"><b>Entwicklungsfelder.</b> In der Rechtschreibung sind Dehnung und Schärfung auf Wortebene noch nicht automatisiert (Diktat 4 + Übungsdaten 9 Wochen). <span class="b b-grey">Beleg</span></p>
+    <p style="font-size:14px;margin:8px 0"><b>Nächste Schritte.</b> Gezielte Wortdurchgliederung (10 Min/Tag); fachliche Abklärung über die SHP.</p>
+    <div class="alert al-grey" style="margin:12px 0"><span class="ai">👨‍👩‍👧</span><div><h4>Eltern-Zusammenfassung (${lang})</h4>
+      <p>Verständliche, nicht-stigmatisierende Fassung. <b>Frühwarn-Hinweise erscheinen hier bewusst nicht</b> — diese werden im persönlichen Gespräch besprochen.${lang!=='Deutsch'?' <i>Maschinell übersetzt — bitte prüfen.</i>':''}</p></div></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn sm">⬇ PDF</button><button class="btn sm g">⬇ Word (DOCX)</button><button class="btn sm g">Belege anzeigen</button><button class="btn sm g">Bearbeiten</button></div>
+    <div class="note">Nichts wird automatisch verschickt — du exportierst und teilst selbst.</div>`;},900);
+}
+
+/* ---------- Lernziele (Mehrfachauswahl) ---------- */
+document.querySelectorAll('#lzChips .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+
+/* ---------- KI-Chat-Teaser (Ausbaustufe 2) ---------- */
+function chatDemo(){
+  const v=document.getElementById('chatIn').value.trim();
+  const o=document.getElementById('chatOut');
+  o.innerHTML='<div class="sk" style="width:68%"></div>';
+  setTimeout(()=>{o.innerHTML=`<div class="alert al-grey" style="margin-top:12px"><span class="ai">✨</span><div><h4>Vorschau (Demo)</h4><p>${v?'„'+v+'" — ':''}In Ausbaustufe 2 passt die KI das Material hier direkt an und zeigt dir die Änderung. Heute ist das ein Ausblick.</p></div></div>`;document.getElementById('chatIn').value='';},700);
+}
+
+/* ---------- Feedback → Discord-Webhook ---------- */
+const WEBHOOK="https://discord.com/api/webhooks/1518484680008138892/nRnPNxYUBLURdqPbCIjP8V-lj8ffhNOw9i5hXmMyujKrXddvFmGBVxqHSaMgVDDLij1B";
+function fbOpen(){
+  document.getElementById('fbScreen').textContent='Screen: '+(document.getElementById('tbt').textContent||'Übersicht');
+  document.getElementById('fbMsg').value='';document.getElementById('fbStatus').textContent='';
+  document.getElementById('fbov').classList.add('on');document.getElementById('fbMsg').focus();
+}
+function fbClose(){document.getElementById('fbov').classList.remove('on');}
+function fbSend(){
+  const msg=document.getElementById('fbMsg').value.trim();if(!msg)return;
+  const screen=document.getElementById('tbt').textContent||'Übersicht';
+  const st=document.getElementById('fbStatus'),btn=document.getElementById('fbSendBtn');
+  btn.disabled=true;st.textContent='Senden…';
+  const fd=new FormData();
+  fd.append('payload_json',JSON.stringify({username:'TeachAI Mock',content:`📝 **Mock-Feedback**\n**Screen:** ${screen}\n${msg}`}));
+  fetch(WEBHOOK,{method:'POST',mode:'no-cors',body:fd})
+    .then(()=>{st.textContent='✅ Danke! Dein Feedback wurde gesendet.';setTimeout(fbClose,1500);})
+    .catch(()=>{st.textContent='⚠️ Senden fehlgeschlagen — bitte später erneut versuchen.';})
+    .finally(()=>{btn.disabled=false;});
+}
+</script>
+</body>
+</html>

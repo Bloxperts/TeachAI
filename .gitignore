@@ -27,3 +27,4 @@ venv/
 
 # Sandbox-Artefakt (Mount erlaubt kein unlink; bitte vom Host löschen)
 .gitprobe_leftover
+mockup/deploy/
